@@ -16,6 +16,7 @@ package signalio
 
 import (
 	"encoding/csv"
+	"fmt"
 	"io"
 	"sync"
 
@@ -27,7 +28,7 @@ type csvWriter struct {
 	header        []string
 	headerWritten bool
 
-	// Prevents concurrent writes to w, and headerWritten.
+	// Protects w and headerWritten.
 	mu sync.Mutex
 }
 
@@ -47,35 +48,19 @@ func (w *csvWriter) WriteSignals(signals []signal.Set, extra ...Field) error {
 	return w.writeRecord(values)
 }
 
-func (w *csvWriter) maybeWriteHeader() error {
-	// Check headerWritten without the lock to avoid holding the lock if the
-	// header has already been written.
-	if w.headerWritten {
-		return nil
-	}
-	// Grab the lock and re-check headerWritten just in case another goroutine
-	// entered the same critical section. Also prevent concurrent writes to w.
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	if w.headerWritten {
-		return nil
-	}
-	w.headerWritten = true
-	return w.w.Write(w.header)
-}
-
 func (w *csvWriter) writeRecord(values map[string]string) error {
-	if err := w.maybeWriteHeader(); err != nil {
-		return err
-	}
 	var rec []string
 	for _, k := range w.header {
 		rec = append(rec, values[k])
 	}
-	// Grab the lock when we're ready to write the record to prevent
-	// concurrent writes to w.
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	if !w.headerWritten {
+		if err := w.w.Write(w.header); err != nil {
+			return fmt.Errorf("write CSV header: %w", err)
+		}
+		w.headerWritten = true
+	}
 	if err := w.w.Write(rec); err != nil {
 		return err
 	}
