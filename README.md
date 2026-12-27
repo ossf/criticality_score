@@ -39,11 +39,11 @@ open source project:
 | **contributor_count** | **2** | 5000 | Count of project contributors (with commits) | Different contributors involvement indicates project's importance. |
 | org_count | 1 | 10 | Count of distinct organizations that contributors belong to | Indicates cross-organization dependency. |
 | commit_frequency | 1 | 1000 | Average number of commits per week in the last year | Higher code churn has slight indication of project's importance. Also, higher susceptibility to vulnerabilities.
-| recent_releases_count | 0.5 | 26 | Number of releases in the last year | Frequent releases indicates user dependency. Lower weight since this is not always used. |
+| recent_release_count | 0.5 | 26 | Number of releases in the last year | Frequent releases indicates user dependency. Lower weight since this is not always used. |
 | closed_issues_count | 0.5 | 5000 | Number of issues closed in the last 90 days | Indicates high contributor involvement and focus on closing user issues. Lower weight since it is dependent on project contributors. |
 | updated_issues_count | 0.5 | 5000 | Number of issues updated in the last 90 days | Indicates high contributor involvement. Lower weight since it is dependent on project contributors. |
-| comment_frequency | 1 | 15 | Average number of comments per issue in the last 90 days | Indicates high user activity and dependence. |
-| **dependents_count** | **2** | 500000 | Number of project mentions in the commit messages | Indicates repository use, usually in version rolls. This parameter works across all languages, including C/C++ that don't have package dependency graphs (though hack-ish). Plan to add package dependency trees in the near future. |
+| issue_comment_frequency | 1 | 15 | Average number of comments per issue in the last 90 days | Indicates high user activity and dependence. |
+| **github_mention_count** | **2** | 500000 | Number of project mentions in the commit messages | Indicates repository use, usually in version rolls. This parameter works across all languages, including C/C++ that don't have package dependency graphs (though hack-ish). Plan to add package dependency trees in the near future. |
 
 **NOTE**:
 
@@ -95,11 +95,11 @@ legacy.contributor_count: 3999
 legacy.watchers_count: 79583
 legacy.org_count: 5
 legacy.commit_frequency: 97.2
-legacy.recent_releases_count: 70
+legacy.recent_release_count: 70
 legacy.updated_issues_count: 5395
 legacy.closed_issues_count: 3062
-legacy.comment_frequency: 5.5
-legacy.dependents_count: 454393
+legacy.issue_comment_frequency: 5.5
+legacy.github_mention_count: 454393
 default_score: 0.99107
 ```
 
@@ -108,7 +108,7 @@ a different configuration file to specify how the score is calculated.
 
 By default the `original_pike.yml` configuration is used to calculate the score.
 However, other config files can be supplied to produce different scores. See
-[config/scorer](`https://github.com/ossf/criticality_score/blob/main/config/scorer`) for more.
+[config/scorer](config/scorer) for more.
 
 Feel free to copy one of the configurations and adjust the weights and
 thresholds to suit your needs.
