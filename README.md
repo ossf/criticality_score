@@ -35,7 +35,7 @@ open source project:
 | Parameter (S<sub>i</sub>)  | Weight (&alpha;<sub>i</sub>) | Max threshold (T<sub>i</sub>) | Description | Reasoning |
 |---|---:|---:|---|---|
 | created_since | 1 | 120 | Time since the project was created (in months) | Older project has higher chance of being widely used or being dependent upon. |
-| updated_since  | -1 | 120 | Time since the project was last updated (in months) | Unmaintained projects with no recent commits have higher chance of being less relied upon. |
+| updated_since  | 1 (smaller is better) | 120 | Time since the project was last updated (in months) | Unmaintained projects with no recent commits have higher chance of being less relied upon. |
 | **contributor_count** | **2** | 5000 | Count of project contributors (with commits) | Different contributors involvement indicates project's importance. |
 | org_count | 1 | 10 | Count of distinct organizations that contributors belong to | Indicates cross-organization dependency. |
 | commit_frequency | 1 | 1000 | Average number of commits per week in the last year | Higher code churn has slight indication of project's importance. Also, higher susceptibility to vulnerabilities.
@@ -50,6 +50,31 @@ open source project:
 - You can override those default values at runtime as described below.
 - We are looking for community ideas to improve upon these parameters.
 - There will always be exceptions to the individual reasoning rules.
+
+### How can a small project have a nonzero score?
+
+Consider the [example in issue #404](https://github.com/ossf/criticality_score/issues/404).
+The [default configuration](internal/scorer/default_config.yml) uses a weighted
+mean. For the inputs below, the normalized value is `log(1 + x) / log(1 + upper)`
+after clamping to the configured bounds. For `updated_since`, the
+[normalization step](internal/scorer/algorithm/input.go) first reverses the scale:
+nine months since the last update gives `x = 120 - 9 = 111`.
+
+| Signal | Observed | Weighted contribution before division |
+| --- | ---: | ---: |
+| created_since | 14 | 0.56467 |
+| updated_since | 9 | 0.98388 |
+| contributor_count | 1 | 0.16276 |
+| org_count | 1 | 0.28906 |
+| commit_frequency | 0.12 | 0.01640 |
+| updated_issues_count | 2 | 0.06449 |
+| closed_issues_count | 2 | 0.06449 |
+
+The three remaining inputs (release count, comment frequency and GitHub
+mentions) are present and zero. Their weights still count in the denominator.
+Using unrounded values gives `2.145769 / 10.5 ≈ 0.20436`. Age and recency
+alone account for about 0.14748 of this score. A nonzero result does not
+demonstrate that other projects depend on the repository.
 
 ## Usage
 
