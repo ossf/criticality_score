@@ -162,6 +162,10 @@ Read more in [issue #833](https://github.com/ossf/criticality_score/issues/833).
 
 ## Contributing
 
+An [optional safety-relevance pilot proposal](docs/design/safety_relevance_pilot.md)
+explores contextual assessment evidence alongside the criticality score.
+It is open for discussion and does not change score calculation or tool output.
+
 If you want to get involved or have ideas you'd like to chat about, we discuss this project in the [Vulnerability Disclosures WG](https://github.com/ossf/wg-vulnerability-disclosures) meetings.
 
 See the [Contributing](CONTRIBUTING.md) documentation for guidance on how to contribute.
